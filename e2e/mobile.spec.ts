@@ -10,7 +10,8 @@ test('mobile layout uses bottom navigation and card lists; no horizontal scroll'
   await page.getByLabel('Amount').fill('120');
   await page.getByLabel('Category').selectOption({ label: 'Transport' });
   await page.getByRole('button', { name: 'Save & add another' }).click();
-  await expect(page.getByText('Transaction saved')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Transaction saved' })).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await page.getByRole('link', { name: 'Activity' }).click();
   await expect(page.locator('.txn-row').first()).toBeVisible();
   await expect(page.locator('table.table')).toHaveCount(0);

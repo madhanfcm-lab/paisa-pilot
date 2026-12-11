@@ -142,7 +142,7 @@ test('dark theme and quick-add page work', async () => {
   await page.getByLabel('Amount').fill('20');
   await page.getByLabel('Category').selectOption({ label: 'Food & Dining' });
   await page.getByRole('button', { name: 'Save & add another' }).click();
-  await expect(page.getByText('Transaction saved')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Transaction saved' })).toBeVisible();
   await expect(page.getByLabel('Amount')).toHaveValue('');
 });
 

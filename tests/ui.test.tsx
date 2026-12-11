@@ -58,7 +58,9 @@ describe('first launch and core flows', () => {
     await waitFor(async () => expect((await readDataset(db)).transactions).toHaveLength(1));
     const ds = await readDataset(db);
     expect(accountBalances(ds).get(ds.accounts[0]!.id)).toBe(75000);
-    expect(await screen.findByText('Transaction saved')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Transaction saved' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add another' }));
+    expect(screen.queryByRole('dialog', { name: 'Transaction saved' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Amount')).toHaveValue('');
   });
 

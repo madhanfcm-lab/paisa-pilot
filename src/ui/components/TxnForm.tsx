@@ -10,6 +10,8 @@ import { RECEIPT_MAX_BYTES } from '../../domain/schemas';
 import { createTransaction, updateTransaction } from '../../services/ledgerService';
 import { newId } from '../../services/util';
 import { useAction, useApp } from '../AppContext';
+import { Modal } from './Modal';
+import { Money } from './Money';
 import { AccountSelect, CategorySelect, Field, MoneyInput, Segmented, TXN_TYPE_LABEL } from './Form';
 
 const schema = z
@@ -64,6 +66,7 @@ export function TxnForm({ initial, template, defaultType = 'expense', keepOpen, 
   const idRef = useRef(newId('txn')); // generated once per form instance: a second submit of the same form cannot duplicate
   const [formError, setFormError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState(initial?.receipt);
+  const [saved, setSaved] = useState<{ amount: number; type: string; merchant: string } | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const src = initial ?? template;
   const defaultAccount = src?.accountId ?? ds.preferences.defaultAccountId ?? ds.accounts.find((a) => !a.archived)?.id ?? '';
@@ -145,13 +148,14 @@ export function TxnForm({ initial, template, defaultType = 'expense', keepOpen, 
         }
         return 'saved' as const;
       },
-      { success: initial ? 'Transaction updated' : 'Transaction saved', onError: setFormError },
+      { success: initial ? 'Transaction updated' : keepOpen ? undefined : 'Transaction saved', onError: setFormError },
     );
     if (res?.value === 'saved') {
       if (keepOpen && !initial) {
         idRef.current = newId('txn');
         reset({ ...defaults, type: v.type, accountId: v.accountId, date: v.date, time: nowTimeLocal(), amount: '', merchant: '', description: '', notes: '', tags: '', reference: '', paymentMethod: '', categoryId: v.categoryId });
         setReceipt(undefined);
+        setSaved({ amount: base.amount, type: v.type, merchant: base.merchant });
       } else onDone();
     }
   });
@@ -231,6 +235,19 @@ export function TxnForm({ initial, template, defaultType = 'expense', keepOpen, 
         <button type="button" className="btn" onClick={onDone}>{keepOpen ? 'Done' : 'Cancel'}</button>
         <button type="submit" className="btn primary" disabled={busy || editingLinked}>{busy ? 'Saving…' : keepOpen ? 'Save & add another' : 'Save'}</button>
       </div>
+      {saved && (
+        <Modal title="Transaction saved" onClose={() => setSaved(null)} narrow>
+          <div style={{ textAlign: 'center' }} role="status">
+            <div style={{ fontSize: '2.4rem', color: 'var(--in)', lineHeight: 1 }} aria-hidden="true">✓</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 700, margin: '8px 0 2px' }}><Money value={saved.amount} /></div>
+            <div className="muted">{TXN_TYPE_LABEL[saved.type as keyof typeof TXN_TYPE_LABEL] ?? saved.type}{saved.merchant ? ` · ${saved.merchant}` : ''}</div>
+          </div>
+          <div className="dialog-foot">
+            <button type="button" className="btn" onClick={onDone}>Done</button>
+            <button type="button" className="btn primary" onClick={() => setSaved(null)}>Add another</button>
+          </div>
+        </Modal>
+      )}
     </form>
   );
 }
