@@ -47,8 +47,6 @@
   if (q.get('device')) d.value = q.get('device');
   if (q.get('theme')) t.value = q.get('theme');
   if (q.get('route')) f.src = '/#' + q.get('route');
-  // design concepts only: ?src=/design/concept-a.html (restricted to the /design/ folder, never the production app data)
-  if (/^\/design\/[\w.-]+\.html$/.test(q.get('src') || '')) f.src = q.get('src') + (q.get('screen') ? '#' + q.get('screen') : '');
   const apply = () => {
     const [w, h] = d.value.split('x').map(Number);
     screen.style.setProperty('--w', w + 'px');
