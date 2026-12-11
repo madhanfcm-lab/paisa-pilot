@@ -1,0 +1,21 @@
+node_modules
+dist
+*.local
+playwright-report
+test-results
+android/app/build
+android/build
+android/.gradle
+android/local.properties
+android/app/release/*.jks
+*.keystore
+.DS_Store
+keystore.properties
+*.keystore
+*.jks
+
+# publishing
+apk/
+docs/screenshots/
+docs/design-concepts/
+design/backup-redesign/

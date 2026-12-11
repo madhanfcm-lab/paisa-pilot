@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paisa Pilot — phone preview</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #1b2433; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-family: system-ui, sans-serif; color: #cfd8e8; padding: 12px 0; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  button, select { background: #0f766e; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; font: inherit; cursor: pointer; }
+  select { background: #2a3a55; }
+  /* The frame owns the status bar and the home indicator, so the app is laid out in the free area in between and
+     nothing (notch, clock, gesture bar) can ever sit on top of app content. */
+  .phone { border-radius: 46px; padding: 10px; background: #05080f; box-shadow: 0 0 0 2px #38455c, 0 20px 60px #000a; }
+  .screen { border-radius: 36px; overflow: hidden; background: var(--bg, #fff); display: flex; flex-direction: column; width: var(--w, 390px); }
+  .status { flex: none; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; background: var(--chrome, #f4f5f9); color: var(--chrome-ink, #0c1324); position: relative; }
+  .status .notch { position: absolute; left: 50%; top: 7px; width: 74px; height: 20px; margin-left: -37px; background: #05080f; border-radius: 12px; }
+  .status .icons { letter-spacing: 1px; }
+  iframe { display: block; border: 0; width: 100%; height: var(--h, 780px); background: var(--chrome, #f4f5f9); }
+  .home { flex: none; height: 20px; display: grid; place-items: center; background: var(--chrome, #f4f5f9); }
+  .home i { width: 110px; height: 4px; border-radius: 4px; background: var(--chrome-ink, #0c1324); opacity: .55; }
+  small { opacity: .7; max-width: 420px; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <select id="dev" aria-label="Device">
+      <option value="320x640">Very small phone (320×640)</option>
+      <option value="360x800" selected>Typical Android (360×800)</option>
+      <option value="393x852">Pixel 8 / iPhone 15 (393×852)</option>
+      <option value="412x915">Large Android (412×915)</option>
+      <option value="390x844">iPhone 14 (390×844)</option>
+      <option value="375x667">Small phone (375×667)</option>
+    </select>
+    <select id="theme" aria-label="Theme"><option value="">Theme: app setting</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <button id="reload">Reload</button>
+  </div>
+  <div class="phone"><div class="screen" id="screen">
+    <div class="status"><span id="clock">9:41</span><span class="notch"></span><span class="icons">5G ▂▄▆ ▮</span></div>
+    <iframe id="app" src="/" title="Paisa Pilot"></iframe>
+    <div class="home"><i></i></div>
+  </div></div>
+  <small>The app runs inside the frame at the exact phone width. Add <code>?device=320x640&amp;theme=dark&amp;route=/accounts</code> to the address to jump to a size, theme and screen.</small>
+<script>
+  const f = document.getElementById('app'), d = document.getElementById('dev'), t = document.getElementById('theme'), screen = document.getElementById('screen');
+  const q = new URLSearchParams(location.search);
+  if (q.get('device')) d.value = q.get('device');
+  if (q.get('theme')) t.value = q.get('theme');
+  if (q.get('route')) f.src = '/#' + q.get('route');
+  // design concepts only: ?src=/design/concept-a.html (restricted to the /design/ folder, never the production app data)
+  if (/^\/design\/[\w.-]+\.html$/.test(q.get('src') || '')) f.src = q.get('src') + (q.get('screen') ? '#' + q.get('screen') : '');
+  const apply = () => {
+    const [w, h] = d.value.split('x').map(Number);
+    screen.style.setProperty('--w', w + 'px');
+    // the frame is 34px status bar + 20px home indicator + 20px bezel taller than the app area
+    f.style.setProperty('--h', Math.min(h - 54, innerHeight - 190) + 'px');
+  };
+  const applyTheme = () => {
+    try {
+      const doc = f.contentDocument; if (!doc) return;
+      if (t.value) { doc.documentElement.dataset.theme = t.value; }
+      if (!doc.getElementById('pp-preview-style')) { const st = doc.createElement('style'); st.id = 'pp-preview-style'; st.textContent = '::-webkit-scrollbar{display:none} html{scrollbar-width:none}'; doc.head.appendChild(st); }
+      const bg = getComputedStyle(doc.documentElement).getPropertyValue('--bg').trim() || '#f4f5f9';
+      const dark = doc.documentElement.dataset.theme === 'dark';
+      screen.style.setProperty('--chrome', bg);
+      screen.style.setProperty('--chrome-ink', dark ? '#eaf0fb' : '#0c1324');
+    } catch { /* cross-origin: ignore */ }
+  };
+  d.onchange = apply; t.onchange = () => { applyTheme(); f.contentWindow.sessionStorage.setItem('pp-preview-theme', t.value); };
+  apply(); addEventListener('resize', apply);
+  f.addEventListener('load', () => { applyTheme(); setInterval(applyTheme, 800); });
+  document.getElementById('reload').onclick = () => f.contentWindow.location.reload();
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/ ?[AP]M/i, '');
+</script>
+</body>
+</html>

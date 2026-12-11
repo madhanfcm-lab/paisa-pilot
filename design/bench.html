@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Paisa Pilot — perf bench (dev only)</title>
+<style>body{font:14px/1.5 system-ui;margin:16px;max-width:760px}pre{background:#111;color:#cfe;padding:12px;border-radius:8px;overflow:auto}</style></head>
+<body><h1>Perf bench</h1><p>Uses its own IndexedDB <code>pp-bench</code>. Never touches real app data. Call <code>await runBench(10000)</code> from the console.</p><pre id="out">idle</pre>
+<div id="app" style="height:640px;width:360px;border:1px solid #888;overflow:auto;position:relative"></div>
+<script type="module">
+import { IdbDatabase } from '/src/storage/idb.ts';
+import { loadDataset, ensureSeed } from '/src/storage/dataset.ts';
+import { accountBalances } from '/src/domain/ledger.ts';
+import { buildLedgers, makeContext, runQuery, emptyQuery, groupByDate } from '/src/domain/history.ts';
+import { buildDashboard } from '/src/domain/metrics.ts';
+import { createTransaction } from '/src/services/ledgerService.ts';
+
+const out = document.getElementById('out');
+const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const time = async (fn, runs = 5) => { const t = []; let r; for (let i = 0; i < runs; i++) { const s = performance.now(); r = await fn(); t.push(performance.now() - s); } return { ms: +med(t).toFixed(1), r }; };
+
+async function reset() { await new Promise((res) => { const q = indexedDB.deleteDatabase('pp-bench'); q.onsuccess = q.onerror = q.onblocked = () => res(); }); }
+
+async function fill(db, n) {
+  const cats = ['cat-food', 'cat-groceries', 'cat-transport', 'cat-fuel', 'cat-shopping', 'cat-utilities', 'cat-entertainment'];
+  const merchants = ['Chai Point', 'Swiggy', 'Big Bazaar', 'Uber', 'Netflix', 'Amazon', 'Reliance Fresh', 'Indian Oil', 'Cafe Mocha', 'Zomato'];
+  const accts = ['b1', 'b2', 'c1'].map((id, i) => ({ id, name: ['Savings', 'Current', 'Cash'][i], type: ['savings', 'current', 'cash'][i], openingBalance: 1e10, openingDate: '2015-01-01', allowOverdraft: true, notes: '', archived: false, createdAt: '2015-01-01T00:00:00Z', updatedAt: '2015-01-01T00:00:00Z' }));
+  await db.transaction(async (tx) => {
+    for (const a of accts) await tx.put('accounts', a);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const day = Math.floor(rnd() * 3000); const d = new Date(Date.UTC(2018, 0, 1 + day)).toISOString().slice(0, 10);
+      const income = rnd() < 0.05;
+      await tx.put('transactions', { id: 'bt' + i, type: income ? 'income' : 'expense', amount: 5000 + Math.floor(rnd() * 400000), date: d, time: '12:00', accountId: accts[i % 3].id, categoryId: income ? 'cat-salary' : cats[i % cats.length], merchant: merchants[i % merchants.length], description: '', notes: '', tags: [], paymentMethod: 'upi', createdAt: d + 'T12:00:00Z', updatedAt: d + 'T12:00:00Z' });
+    }
+  });
+}
+
+window.runBench = async (n) => {
+  out.textContent = 'running ' + n + '…';
+  await reset();
+  const db = await IdbDatabase.open('pp-bench');
+  await ensureSeed(db);
+  const t0 = performance.now(); await fill(db, n); const fillMs = performance.now() - t0;
+  const res = { n, fillMs: +fillMs.toFixed(0) };
+  const load = await time(() => db.transaction((tx) => loadDataset(tx)), 3); res.readDatasetMs = load.ms; const ds = load.r;
+  res.balancesMs = (await time(() => accountBalances(ds))).ms;
+  const led = await time(() => buildLedgers(ds)); res.buildLedgersMs = led.ms; const ledgers = led.r;
+  const ctx = await time(() => makeContext(ds)); res.makeContextMs = ctx.ms;
+  res.runQueryAllMs = (await time(() => runQuery(ds, ledgers, emptyQuery(), ctx.r, '2026-06-01'))).ms;
+  const q = { ...emptyQuery(), search: 'swiggy' };
+  res.runQuerySearchMs = (await time(() => runQuery(ds, ledgers, q, ctx.r, '2026-06-01'))).ms;
+  const all = runQuery(ds, ledgers, emptyQuery(), ctx.r, '2026-06-01');
+  res.groupByDateMs = (await time(() => groupByDate(all.rows))).ms;
+  res.dashboardMs = (await time(() => buildDashboard(ds, 2026, 5, '2026-06-01'))).ms;
+  // one realistic user action: save an expense (service reads the whole dataset, validates, writes), then the app reloads the dataset
+  const save = await time(async () => { await createTransaction(db, { type: 'expense', amount: 12000, date: '2026-05-30', time: '10:00', accountId: 'b1', categoryId: 'cat-food', merchant: 'Bench', description: '', notes: '', tags: [] }, { acknowledgeDuplicates: true }); }, 3);
+  res.saveExpenseMs = save.ms;
+  res.saveThenReloadMs = (await time(async () => { await db.transaction((tx) => loadDataset(tx)); const d2 = await db.transaction((tx) => loadDataset(tx)); buildLedgers(d2); }, 1)).ms;
+  res.heapMB = performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(0) : null;
+  out.textContent = JSON.stringify(res, null, 1);
+  window.__last = res; return res;
+};
+</script></body></html>

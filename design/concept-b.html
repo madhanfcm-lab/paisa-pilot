@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Concept B · Cockpit — Pilot Design System exploration</title>
+<style>
+:root{--bg:#f1f3f4;--s1:#fff;--s2:#e6e9eb;--ink:#0d1214;--ink2:#566067;--ink3:#8a949a;--line:rgb(13 18 20/.1);--amber:#b26a00;--amber-bg:#ffe9c2;--in:#00796b;--out:#0d1214;--on-amber:#fff;--ring:#d8dde0}
+:root{color-scheme:light}
+[data-theme=dark],:root:not([data-theme=light]){--bg:#0b0f10;--s1:#12181a;--s2:#1a2225;--ink:#eef3f4;--ink2:#9db0b6;--ink3:#66777d;--line:rgb(238 243 244/.1);--amber:#ffb224;--amber-bg:#3a2a08;--in:#3fd9c0;--out:#eef3f4;--on-amber:#1c1200;--ring:#243034;color-scheme:dark}
+[data-theme=light]{--bg:#f1f3f4;--s1:#fff;--s2:#e6e9eb;--ink:#0d1214;--ink2:#566067;--ink3:#8a949a;--line:rgb(13 18 20/.1);--amber:#b26a00;--amber-bg:#ffe9c2;--in:#00796b;--out:#0d1214;--on-amber:#fff;--ring:#d8dde0;color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}button:active{opacity:.7}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+main{padding:0 16px 104px}
+.label{font-size:.68rem;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+h1{font-size:1.35rem;font-weight:650;letter-spacing:-.01em}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0 10px}
+.m{white-space:nowrap;font-feature-settings:"tnum"}.md{font-size:.7em;color:var(--ink3);font-weight:500}
+.panel{background:var(--s1);border-radius:14px;padding:16px;margin-top:12px}
+.gauge{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+.gauge svg{display:block}.gnum{font-size:1.9rem;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.kv{display:grid;gap:10px}.kv div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.kv .k{color:var(--ink2);font-size:.85rem}.kv .v{font-weight:600}
+.plan{position:relative;height:74px;margin-top:10px}.plan .axis{position:absolute;left:0;right:0;top:34px;height:2px;background:var(--ring)}.plan .now{position:absolute;top:26px;width:2px;height:18px;background:var(--amber)}
+.plan .pt{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.68rem;color:var(--ink2);white-space:nowrap}.plan .pt i{width:10px;height:10px;border-radius:50%;background:var(--amber);margin-top:29px}.plan .pt b{color:var(--ink);font-weight:600}.plan .pt span{position:absolute;top:44px}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) 56px auto;gap:10px;align-items:center;min-height:62px;border-bottom:1px solid var(--line);width:100%;text-decoration:none;color:inherit}.acc:last-child{border:0}
+.acc .n{font-weight:600}.acc .k{font-size:.75rem;color:var(--ink3)}.acc .a{text-align:right;font-weight:600}
+.rail{position:relative;margin-left:8px;padding-left:18px;border-left:2px solid var(--ring)}
+.node{position:relative;margin:18px 0 4px}.node:before{content:"";position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--amber)}.node .label{color:var(--ink2)}
+.tx{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;min-height:56px;width:100%}
+.tx .g{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--s2)}
+.tx .t{font-weight:580;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx .s{font-size:.75rem;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tx .r{text-align:right}.tx .a{font-weight:620}.tx .b{font-size:.7rem;color:var(--ink3)}.tx.in .a{color:var(--in)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:84px;margin-top:8px}.months button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:.7rem;color:var(--ink3)}.months i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--ring)}.months button[aria-pressed=true]{color:var(--ink)}.months button[aria-pressed=true] i{background:var(--amber)}
+.search{display:flex;align-items:center;gap:10px;background:var(--s1);border-radius:12px;padding:0 14px;min-height:46px;margin-top:10px;color:var(--ink3)}.search input{flex:1;background:none;border:0;font:inherit;color:var(--ink);outline:0}
+.scrub{position:relative;touch-action:none;color:var(--amber);height:140px;margin-top:10px}.scrub .cur{position:absolute;top:0;bottom:0;width:1.5px;background:var(--ink);display:none}.scrub .tip{position:absolute;top:-6px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:8px;font-size:.75rem;font-weight:600;white-space:nowrap;display:none}
+.seg{display:flex;background:var(--s2);border-radius:10px;padding:3px;gap:2px;margin-top:8px}.seg button{flex:1;text-align:center;min-height:36px;border-radius:8px;font-size:.82rem;font-weight:600;color:var(--ink2)}.seg button[aria-pressed=true]{background:var(--s1);color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.acts button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:64px;justify-content:center;background:var(--s1);border-radius:12px;font-size:.72rem;font-weight:620}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
+nav a,nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;font-size:.66rem;font-weight:650;color:var(--ink3);text-decoration:none;letter-spacing:.02em}
+nav a[aria-current=page]{color:var(--amber)}nav .add span{display:grid;place-items:center;width:48px;height:40px;border-radius:12px;background:var(--amber);color:var(--on-amber)}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.5);z-index:8}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--s1);border-radius:20px 20px 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));animation:up .2s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(32px);opacity:.5}}@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:34px;height:4px;border-radius:2px;background:var(--ring);margin:0 auto 10px}
+.amt{display:flex;align-items:baseline;justify-content:space-between;padding:6px 0 10px}.amt .v{font-size:2.6rem;font-weight:600;letter-spacing:-.03em}.amt .md{font-size:.5em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cat{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:62px;justify-content:center;border-radius:12px;background:var(--s2);font-size:.66rem;font-weight:620;text-align:center;padding:4px}.cat[aria-pressed=true]{background:var(--amber);color:var(--on-amber)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 10px}.pad button{min-height:54px;border-radius:12px;background:var(--s2);font-size:1.4rem;font-weight:500;text-align:center;display:grid;place-items:center}
+.save{width:100%;min-height:54px;border-radius:14px;background:var(--amber);color:var(--on-amber);font-weight:700;text-align:center;display:grid;place-items:center;letter-spacing:.01em}.save[disabled]{opacity:.35}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:17px;background:var(--s2);font-size:.8rem;font-weight:600}.pill[aria-pressed=true]{background:var(--amber-bg);color:var(--amber)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:12px;z-index:12;font-weight:600;display:flex;justify-content:space-between}
+</style></head><body><div id="root"></div>
+<script type="module">
+import { ACCOUNTS, MONTH, UPCOMING, TXNS, RECENT, CATS, SERIES, money, rupee, icon, ICONS, catGlyph, spark, groupByDay, acc, KEYS, typeKey, typed, route, haptic } from './lib.js';
+const root = document.getElementById('root');
+const avail = ACCOUNTS.filter(a => a.id !== 'card').reduce((s, a) => s + a.balance, 0);
+const pct = MONTH.spent / MONTH.income, R = 54, C = 2 * Math.PI * R;
+const tint = (k) => (k && CATS[k] ? CATS[k].color : 'var(--ink2)');
+const tx = (t, bal) => `<button class="tx ${t.dir > 0 && !t.transfer ? 'in' : ''}" aria-label="${t.name}, ${t.dir > 0 ? 'in' : 'out'} ${rupee(t.amt)}"><span class="g" style="color:${tint(t.cat)}">${catGlyph(t.cat, 18)}</span><span style="min-width:0"><div class="t">${t.name}</div><div class="s">${t.time} · ${t.cat ? CATS[t.cat].name : 'Transfer'} · ${acc(t.acc).name}</div></span><span class="r"><div class="a">${t.dir > 0 ? '+' : '−'}${money(t.amt)}</div>${bal ? `<div class="b">${rupee(t.bal)}</div>` : ''}</span></button>`;
+const rail = (txns, bal) => `<div class="rail">${groupByDay(txns).map(([d, ts]) => `<div class="node label">${d}</div>${ts.map(t => tx(t, bal)).join('')}`).join('')}</div>`;
+const nav = (s) => `<nav aria-label="Primary">${[['home', 'HOME', ICONS.home], ['activity', 'ACTIVITY', ICONS.list], ['ADD'], ['account', 'ACCOUNTS', ICONS.wallet], ['more', 'MORE', ICONS.more]].map(([k, l, d]) => k === 'ADD' ? `<button class="add" data-add aria-label="Add transaction"><span>${icon(ICONS.plus, 24, 2.4)}</span></button>` : `<a href="#${k}" ${s === k ? 'aria-current="page"' : ''}>${icon(d, 22)}${l}</a>`).join('')}</nav>`;
+const dayPos = (d) => Math.min(96, Math.max(4, d / 31 * 100));
+const screens = {
+  home: () => `<main><div class="top"><div><div class="label">Good afternoon</div><h1>Dashboard</h1></div><span class="pill">${MONTH.label}</span></div>
+   <section class="panel" aria-label="Summary"><div class="label">Available</div><div class="gnum" style="font-size:2.3rem;margin:4px 0 14px">${money(avail)}</div>
+    <div class="gauge"><svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="${Math.round(pct * 100)} percent of income spent"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--ring)" stroke-width="12"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--amber)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 66 66)"/><text x="66" y="64" text-anchor="middle" fill="var(--ink)" font-size="26" font-weight="650">${Math.round(pct * 100)}%</text><text x="66" y="84" text-anchor="middle" fill="var(--ink3)" font-size="11">of income spent</text></svg>
+    <div class="kv"><div><span class="k">Came in</span><span class="v" style="color:var(--in)">${money(MONTH.income)}</span></div><div><span class="k">Went out</span><span class="v">${money(MONTH.spent)}</span></div><div><span class="k">Kept</span><span class="v">${money(MONTH.net)}</span></div></div></div></section>
+   <div class="acts" role="group" aria-label="Quick actions"><button data-add="expense">${icon(ICONS.up, 20)}Spend</button><button data-add="income">${icon(ICONS.down, 20)}Earn</button><button data-add="transfer">${icon(ICONS.swap, 20)}Move</button><button data-add="count">${icon(ICONS.scale, 20)}Count cash</button></div>
+   <section class="panel"><div class="label">Flight plan · next 31 days</div><div class="plan" role="img" aria-label="Bills due: Phone EMI 18 December, Visa bill 25 December"><div class="axis"></div><div class="now" style="left:${dayPos(0)}%"></div>${[[7, 'Phone EMI', '₹3,300'], [14, 'Visa bill', '₹7,037'], [30, 'Bike loan', '₹10,549']].map(([d, n, a]) => `<div class="pt" style="left:${dayPos(d)}%"><i></i><span><b>${n}</b><br>${a}</span></div>`).join('')}</div></section>
+   <section class="panel" style="padding:4px 16px"><div class="label" style="padding:12px 0 2px">Accounts</div>${ACCOUNTS.map(a => `<a class="acc" href="#account"><span><div class="n">${a.name}</div><div class="k">${a.kind}${a.last4 ? ' ···' + a.last4 : ''}</div></span><span style="color:${a.balance < 0 ? 'var(--amber)' : 'var(--in)'}">${spark(SERIES.map((v, i) => v + i * (a.id.length * 900)), 56, 26, { width: 1.6 })}</span><span class="a">${a.balance < 0 ? '<span class="k">Owed </span>' : ''}${money(a.balance)}</span></a>`).join('')}</section>
+   <div class="label" style="margin:22px 0 4px">Latest</div>${TXNS.slice(0, 4).map(t => tx(t)).join('')}</main>${nav('home')}`,
+  activity: () => `<main><div class="top"><h1>Activity</h1><button class="pill" aria-label="Filters">${icon(ICONS.filter, 16)}Filters</button></div>
+   <div class="months" role="group" aria-label="Month">${[['Jul', 40], ['Aug', 62], ['Sep', 48], ['Oct', 71], ['Nov', 55], ['Dec', 90]].map(([m, h], i) => `<button aria-pressed="${i === 5}"><i style="height:${h}%"></i>${m}</button>`).join('')}</div>
+   <label class="search">${icon(ICONS.search, 18)}<input type="search" placeholder="Search" aria-label="Search transactions"></label>
+   <div class="seg" role="group" aria-label="Type">${['All', 'Out', 'In', 'Transfers'].map((c, i) => `<button aria-pressed="${i === 0}">${c}</button>`).join('')}</div>${rail(TXNS, false)}</main>${nav('activity')}`,
+  account: () => { const a = acc('bank'); return `<main><div class="top"><a href="#home" aria-label="Back" style="color:var(--ink);min-width:44px;min-height:44px;display:grid;place-items:center;margin-left:-10px">${icon(ICONS.back, 22)}</a><span class="pill">Savings ···${a.last4}</span></div>
+   <div class="label">${a.name}</div><div class="gnum" style="font-size:2.4rem;margin-top:4px">${money(a.balance)}</div>
+   <div class="scrub" id="scrub">${spark(SERIES, 340, 140, { width: 2.2, fill: 'color-mix(in srgb,currentColor 12%,transparent)' })}<div class="cur"></div><div class="tip"></div></div>
+   <div class="seg" role="group" aria-label="Range">${['30 d', '90 d', '1 y'].map((c, i) => `<button aria-pressed="${i === 1}">${c}</button>`).join('')}</div>
+   <div class="acts"><button data-add="income">${icon(ICONS.plus, 20)}Add</button><button data-add="transfer">${icon(ICONS.swap, 20)}Transfer</button><button>${icon(ICONS.file, 20)}Statement</button><button>${icon(ICONS.scale, 20)}Reconcile</button></div>
+   <div class="label" style="margin:22px 0 0">History · running balance</div>${rail(TXNS.filter(t => t.acc === 'bank'), true)}</main>${nav('account')}`; },
+  more: () => `<main><div class="top"><h1>More</h1></div><section class="panel" style="padding:4px 16px">${['EMI &amp; Loans', 'Money lent', 'Budgets', 'Reports', 'Categories &amp; recurring', 'Settings &amp; backup'].map(x => `<a class="acc" style="grid-template-columns:1fr auto" href="#more"><span class="n">${x}</span>${icon(ICONS.chev, 18)}</a>`).join('')}</section></main>${nav('more')}`,
+};
+let kind = 'expense', amount = '', cat = 'food', from = 'bank';
+function sheet(k) {
+  kind = k === 'count' ? 'expense' : (k || 'expense'); amount = ''; const el = document.createElement('div');
+  const draw = () => { const t = typed(amount); el.innerHTML = `<div class="scrim" data-x></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Add transaction"><div class="grab"></div>
+   <div class="seg" role="group" aria-label="Type" style="margin:0">${[['expense', 'Spend'], ['income', 'Earn'], ['transfer', 'Move']].map(([v, l]) => `<button data-kind="${v}" aria-pressed="${kind === v}">${l}</button>`).join('')}</div>
+   <div class="amt"><span class="v">${t.int}<span class="md">${t.dec}</span></span><button class="pill" data-acc="next" aria-label="Account: ${acc(from).name}. Change">${acc(from).name} ${icon(ICONS.chev, 14)}</button></div>
+   ${kind === 'expense' ? `<div class="grid" role="group" aria-label="Category">${['food', 'groceries', 'transport', 'fuel', 'utilities', 'shopping', 'subs', 'emi'].map(c => `<button class="cat" data-cat="${c}" aria-pressed="${cat === c}">${catGlyph(c, 20)}${CATS[c].name.split(' ')[0]}</button>`).join('')}</div>` : ''}
+   <div class="pad" role="group" aria-label="Amount keypad">${KEYS.map(k => `<button data-key="${k}" aria-label="${k === 'del' ? 'Delete' : k}">${k === 'del' ? icon(ICONS.del, 24) : k}</button>`).join('')}</div>
+   <button class="save" data-save ${amount && Number(amount) > 0 ? '' : 'disabled'}>Save</button></div>`; };
+  draw(); document.body.append(el);
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-key],[data-kind],[data-cat],[data-acc],[data-save],[data-x]'); if (!b) return; haptic();
+    if (b.dataset.x !== undefined) return el.remove();
+    if (b.dataset.key) amount = typeKey(amount, b.dataset.key); if (b.dataset.kind) kind = b.dataset.kind; if (b.dataset.cat) cat = b.dataset.cat;
+    if (b.dataset.acc) { const ids = ACCOUNTS.map(a => a.id); from = ids[(ids.indexOf(from) + 1) % ids.length]; }
+    if (b.dataset.save !== undefined) { el.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.innerHTML = `<span>Saved ${rupee(Number(amount) * 100)}</span><button style="color:var(--amber)">UNDO</button>`; document.body.append(t); setTimeout(() => t.remove(), 2600); return; }
+    draw(); });
+}
+function scrubber() { const s = document.getElementById('scrub'); if (!s) return; const cur = s.querySelector('.cur'), tip = s.querySelector('.tip'); const move = (e) => { const r = s.getBoundingClientRect(); const x = Math.max(0, Math.min(r.width, e.clientX - r.left)); const i = Math.round(x / r.width * (SERIES.length - 1)); cur.style.display = tip.style.display = 'block'; cur.style.left = x + 'px'; tip.style.left = Math.max(50, Math.min(r.width - 50, x)) + 'px'; tip.textContent = `${rupee(SERIES[i])} · ${90 - i}d ago`; }; s.addEventListener('pointerdown', (e) => { s.setPointerCapture(e.pointerId); move(e); }); s.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') move(e); }); s.addEventListener('pointerup', () => { cur.style.display = tip.style.display = 'none'; }); }
+function render(s) { root.innerHTML = screens[s](); window.scrollTo(0, 0); scrubber(); }
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-add]'); if (b) sheet(b.dataset.add || 'expense'); });
+route(['home', 'activity', 'account', 'more'], render);
+</script></body></html>
