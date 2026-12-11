@@ -15,11 +15,12 @@ const SIDE = [
   { to: '/manage', label: 'Categories & recurring', icon: <IconTag /> },
   { to: '/settings', label: 'Settings & backup', icon: <IconSettings /> },
 ];
-const BOTTOM = [
+const BOTTOM_LEFT = [
   { to: '/', label: 'Home', icon: <IconHome />, end: true },
   { to: '/transactions', label: 'Activity', icon: <IconList /> },
-  { to: '/emi', label: 'EMI', icon: <IconLoan /> },
-  { to: '/reports', label: 'Reports', icon: <IconChart /> },
+];
+const BOTTOM_RIGHT = [
+  { to: '/accounts', label: 'Accounts', icon: <IconWallet /> },
   { to: '/more', label: 'More', icon: <IconMore /> },
 ];
 
@@ -50,16 +51,18 @@ export function Layout() {
       <main className="main" id="main">
         <Outlet />
       </main>
-      <button type="button" className="fab" aria-label="Quick add transaction" onClick={() => nav('/quick-add')}><IconPlus /></button>
       <nav className="bottom-nav" aria-label="Primary">
-        {BOTTOM.map((n) => <NavItem key={n.to} n={n} />)}
+        {BOTTOM_LEFT.map((n) => <NavItem key={n.to} n={n} />)}
+        <button type="button" className="nav-add-slot" aria-label="Quick add transaction" onClick={() => nav('/quick-add')}>
+          <span className="nav-add"><IconPlus /></span>
+        </button>
+        {BOTTOM_RIGHT.map((n) => <NavItem key={n.to} n={n} />)}
       </nav>
     </div>
   );
 }
 
 const MORE = [
-  { to: '/accounts', label: 'Accounts', sub: 'Bank, cash, wallets and cards', icon: <IconWallet />, color: '#0f766e' },
   { to: '/emi', label: 'EMI & Loans', sub: 'Schedules, payments, card dues', icon: <IconLoan />, color: '#4a6fa5' },
   { to: '/lent', label: 'Money lent', sub: 'Who owes you', icon: <IconUsers />, color: '#c2762b' },
   { to: '/budgets', label: 'Budgets', sub: 'Monthly limits and progress', icon: <IconTarget />, color: '#2f9e5b' },

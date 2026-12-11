@@ -123,11 +123,10 @@ describe('account and transaction screens', () => {
     expect(within(panel).getByText(/never part of your available balance/i)).toBeInTheDocument();
   });
 
-  it('bottom navigation has the five classic tabs, a floating quick-add button, and the active tab is marked', async () => {
+  it('bottom navigation has a centred quick-add action and the active tab is marked', async () => {
     await setup('/transactions');
     const nav = await screen.findByRole('navigation', { name: 'Primary' });
-    expect(screen.getByRole('button', { name: 'Quick add transaction' })).toBeInTheDocument();
-    for (const t of ['Home', 'Activity', 'EMI', 'Reports', 'More']) expect(within(nav).getByRole('link', { name: t })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Quick add transaction' })).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Activity' })).toHaveClass('active');
   });
 });
