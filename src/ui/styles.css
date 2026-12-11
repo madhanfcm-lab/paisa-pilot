@@ -124,8 +124,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .row { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }
 .grid { display: grid; gap: var(--s4); }
-.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-.grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+.grid.cols-4 { grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin: var(--s2) var(--s1) calc(var(--s2) * -1); }
 .sec-head h2 { margin: 0; font-size: 1.05rem; }
 .sec-head a { font-size: .86rem; font-weight: 600; }
@@ -189,7 +189,7 @@ select.input { appearance: none; padding-right: 36px; background-image: url("dat
 .input[aria-invalid='true'] { border-color: var(--danger); }
 .err { color: var(--danger); font-size: .82rem; }
 .prefix { position: relative; } .prefix > span { position: absolute; left: var(--s3); top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; } .prefix > .input { padding-left: 28px; font-variant-numeric: tabular-nums; }
-.form-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.form-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
 .form-grid .wide { grid-column: 1 / -1; }
 #tx-amount, #rf-a, #rc-v { font-size: 1.5rem; font-weight: 700; min-height: 58px; letter-spacing: -.01em; padding-left: 34px; }
 .segmented { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--r-md); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
@@ -269,9 +269,9 @@ table.table { width: 100%; border-collapse: collapse; }
 .lock .card { width: 100%; max-width: 360px; text-align: center; }
 
 /* ---------------- key/value lists (no squeezed labels) ---------------- */
-.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4); margin: 0; }
+.kv { display: grid; grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); column-gap: var(--s4); margin: 0; }
 .kv dt, .kv dd { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--line); overflow-wrap: normal; word-break: normal; }
-.kv dt { color: var(--muted); font-size: .9rem; }
+.kv dt { color: var(--muted); font-size: .9rem; min-width: 0; }
 .kv dd { text-align: right; font-weight: 550; min-width: 0; overflow-wrap: break-word; }
 .kv > :nth-last-child(-n+2) { border-bottom: 0; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
@@ -560,3 +560,4 @@ label.row, .row > label { gap: var(--s2); }
 .chunk { display: flex; flex-direction: column; gap: var(--s4); }
 .day-card > .chunk { display: block; }
 .day-card > .chunk + .chunk > .txn-row:first-child::before { content: ''; position: absolute; top: 0; left: calc(var(--s4) + 44px + var(--s3)); right: 0; height: 1px; background: var(--line); }
+input[type='file'] { max-width: 100%; min-width: 0; }
