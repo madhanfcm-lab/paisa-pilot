@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { PageHead } from './components/Misc';
 import { IconTile } from './components/CatIcon';
@@ -49,7 +49,7 @@ export function Layout() {
         </div>
       </aside>
       <main className="main" id="main">
-        <Outlet />
+        <Suspense fallback={<div className="route-hold" aria-busy="true" />}><Outlet /></Suspense>
       </main>
       <nav className="bottom-nav" aria-label="Primary">
         {BOTTOM_LEFT.map((n) => <NavItem key={n.to} n={n} />)}

@@ -554,3 +554,9 @@ label.row, .row > label { gap: var(--s2); }
 .denom .d-sub { grid-column: 1; font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
 @media (max-width: 340px) { .denoms { grid-template-columns: 1fr; } }
 .recon-sum dd { font-weight: 700; }
+.route-hold { min-height: 60vh; }
+
+/* history windowing blocks (see HistoryList) */
+.chunk { display: flex; flex-direction: column; gap: var(--s4); }
+.day-card > .chunk { display: block; }
+.day-card > .chunk + .chunk > .txn-row:first-child::before { content: ''; position: absolute; top: 0; left: calc(var(--s4) + 44px + var(--s3)); right: 0; height: 1px; background: var(--line); }

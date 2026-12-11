@@ -1,9 +1,43 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { dateHeading, groupByDate } from '../../domain/history';
 import type { HistoryRow, QueryContext, SortKey } from '../../domain/history';
 import { TxnRow } from './TxnRow';
 
 export const PAGE_SIZE = 50;
+/** Rows per window block. Blocks scrolled far out of view are swapped for a spacer of the same height. */
+const BLOCK_ROWS = 30;
+
+/**
+ * Keeps the DOM small in long histories: a block more than ~1500px off screen renders as an empty spacer with its
+ * last measured height, so scroll length, anchors and position are unchanged while memory and layout cost stay flat.
+ */
+function Win({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const height = useRef(0);
+  const [near, setNear] = useState(true);
+  useLayoutEffect(() => { if (near && ref.current) height.current = ref.current.offsetHeight; });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => { const e = entries[entries.length - 1]; if (e) setNear(e.isIntersecting); }, { rootMargin: '1500px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className="chunk" style={near ? undefined : { height: height.current }} aria-hidden={near ? undefined : true}>{near ? children : null}</div>;
+}
+
+function blocks<T>(items: T[], size: (t: T) => number): T[][] {
+  const out: T[][] = [];
+  let cur: T[] = [];
+  let n = 0;
+  for (const it of items) {
+    cur.push(it);
+    n += size(it);
+    if (n >= BLOCK_ROWS) { out.push(cur); cur = []; n = 0; }
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
 
 interface Props {
   rows: HistoryRow[];
@@ -41,13 +75,17 @@ export function HistoryList({ rows, sort, today, isCard, ctx, onOpen }: Props) {
   return (
     <div className="history" role="list" aria-label="Transactions">
       {groups
-        ? groups.map((g) => (
-            <section key={g.date} className="day" aria-label={dateHeading(g.date, today)}>
-              <h3 className="day-head">{dateHeading(g.date, today)}</h3>
-              <div className="day-card">{g.rows.map((r) => row(r, false))}</div>
-            </section>
+        ? blocks(groups, (g) => g.rows.length).map((bg) => (
+            <Win key={bg[0]!.date}>
+              {bg.map((g) => (
+                <section key={g.date} className="day" aria-label={dateHeading(g.date, today)}>
+                  <h3 className="day-head">{dateHeading(g.date, today)}</h3>
+                  <div className="day-card">{g.rows.map((r) => row(r, false))}</div>
+                </section>
+              ))}
+            </Win>
           ))
-        : <div className="day-card">{shown.map((r) => row(r, true))}</div>}
+        : <div className="day-card">{blocks(shown, () => 1).map((br) => <Win key={br[0]!.txn.id}>{br.map((r) => row(r, true))}</Win>)}</div>}
       {more && (
         <div ref={sentinel} className="load-more">
           <button className="btn" onClick={() => setVisible((v) => v + PAGE_SIZE)}>Load more ({rows.length - visible} left)</button>

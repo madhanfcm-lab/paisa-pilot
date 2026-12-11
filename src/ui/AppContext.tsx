@@ -4,7 +4,8 @@ import { accountBalances } from '../domain/ledger';
 import type { Dataset, Preferences } from '../domain/types';
 import { todayLocal } from '../domain/dates';
 import type { Paise } from '../domain/money';
-import { ensureSeed, loadDataset, readDataset, savePreferences } from '../storage/dataset';
+import { ensureSeed, loadDataset, savePreferences } from '../storage/dataset';
+import { TrackedDatabase } from '../storage/tracked';
 import { ValidationError } from '../storage/types';
 import type { Database } from '../storage/types';
 import { ConfirmDialog } from './components/Modal';
@@ -72,7 +73,10 @@ export function useAction() {
   return { busy, run };
 }
 
-export function AppProvider({ db, children }: { db: Database; children: ReactNode }) {
+export function AppProvider({ db: rawDb, children }: { db: Database; children: ReactNode }) {
+  const db = useMemo(() => new TrackedDatabase(rawDb), [rawDb]);
+  const dsRef = useRef<Dataset | null>(null);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
   const [ds, setDs] = useState<Dataset | null>(null);
   const [today, setToday] = useState(todayLocal());
   const [fatal, setFatal] = useState<string | null>(null);
@@ -80,9 +84,17 @@ export function AppProvider({ db, children }: { db: Database; children: ReactNod
   const [confirmState, setConfirmState] = useState<(ConfirmOptions & { resolve: (v: boolean) => void }) | null>(null);
   const nextId = useRef(1);
 
-  const refresh = useCallback(async () => {
-    setDs(await readDataset(db));
-    setToday(todayLocal());
+  // Patch the in-memory dataset with what the last saves wrote instead of re-reading every record.
+  // Refreshes run one after another so each one starts from the previous result.
+  const refresh = useCallback((): Promise<void> => {
+    const run = chain.current.then(async () => {
+      const next = await db.sync(dsRef.current);
+      dsRef.current = next;
+      setDs(next);
+      setToday(todayLocal());
+    });
+    chain.current = run.catch(() => undefined);
+    return run;
   }, [db]);
 
   useEffect(() => {
@@ -90,7 +102,8 @@ export function AppProvider({ db, children }: { db: Database; children: ReactNod
     (async () => {
       try {
         await ensureSeed(db);
-        const data = await readDataset(db);
+        const data = await db.sync(null);
+        dsRef.current = data;
         if (!cancelled) setDs(data);
       } catch (e) {
         if (!cancelled) setFatal(errorMessage(e));

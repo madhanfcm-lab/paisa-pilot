@@ -1,25 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { App as CapApp } from '@capacitor/app';
 import { AppProvider, useApp } from './AppContext';
 import { Layout, More } from './Layout';
 import { LockScreen } from './LockScreen';
-import { AccountDetail } from './screens/AccountDetail';
-import { Accounts } from './screens/Accounts';
-import { Budgets } from './screens/Budgets';
 import { Dashboard } from './screens/Dashboard';
-import { EmiList, LoanDetail } from './screens/Emi';
-import { Lent } from './screens/Lent';
-import { Manage } from './screens/Manage';
 import { QuickAdd } from './screens/QuickAdd';
-import { Reports } from './screens/Reports';
-import { Settings } from './screens/Settings';
 import { Transactions } from './screens/Transactions';
 import { listenForNotificationTaps, setQuickAddNotification, syncEmiReminders } from '../platform/notifications';
 import { isNative } from '../platform/runtime';
 import type { Database } from '../storage/types';
 
 const LOCK_AFTER_MS = 60_000;
+
+// Home, Activity and Quick add load with the app; every other screen loads the first time it is opened.
+const AccountDetail = lazy(() => import('./screens/AccountDetail').then((m) => ({ default: m.AccountDetail })));
+const Accounts = lazy(() => import('./screens/Accounts').then((m) => ({ default: m.Accounts })));
+const Budgets = lazy(() => import('./screens/Budgets').then((m) => ({ default: m.Budgets })));
+const EmiList = lazy(() => import('./screens/Emi').then((m) => ({ default: m.EmiList })));
+const LoanDetail = lazy(() => import('./screens/Emi').then((m) => ({ default: m.LoanDetail })));
+const Lent = lazy(() => import('./screens/Lent').then((m) => ({ default: m.Lent })));
+const Manage = lazy(() => import('./screens/Manage').then((m) => ({ default: m.Manage })));
+const Reports = lazy(() => import('./screens/Reports').then((m) => ({ default: m.Reports })));
+const Settings = lazy(() => import('./screens/Settings').then((m) => ({ default: m.Settings })));
 
 function Shell() {
   const { ds } = useApp();

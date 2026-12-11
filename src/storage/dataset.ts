@@ -7,6 +7,13 @@ import type { Database, Tx } from './types';
 
 const PREFS_KEY = 'preferences';
 
+export async function loadPreferences(tx: Tx): Promise<Preferences> {
+  const parsed = preferencesSchema.safeParse(await tx.getMeta(PREFS_KEY));
+  return parsed.success ? parsed.data : defaultPreferences();
+}
+
+export const PREFERENCES_KEY = PREFS_KEY;
+
 export async function loadDataset(tx: Tx): Promise<Dataset> {
   const [accounts, transactions, categories, budgets, loans, emiPayments, templates, prefs] = await Promise.all([
     tx.getAll('accounts'),
